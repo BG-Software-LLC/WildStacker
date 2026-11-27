@@ -697,7 +697,7 @@ public final class EntitiesListener implements Listener {
             Executor.sync(() -> {
                 for (Entity entity : event.getWorld().getNearbyEntities(event.getLightning().getLocation(), 2, 2, 2)) {
                     if (entity instanceof PigZombie) {
-                        this.handleEntityTransform(entity, "LIGHTNING", nearbyEntitiesAmounts.remove(0), SpawnCause.LIGHTNING);
+                        this.handleEntityTransform(entity, "LIGHTNING", nearbyEntitiesAmounts.remove(0), SpawnCause.LIGHTNING, false);
                     }
                 }
             }, 2L);
@@ -985,12 +985,17 @@ public final class EntitiesListener implements Listener {
         StackedEntity stackedEntity = WStackedEntity.of(entityBukkit);
 
         if (stackedEntity.getStackAmount() > 1) {
-            if (this.handleEntityTransform(transformedEntityBukkit, reason, stackedEntity.getStackAmount(), stackedEntity.getSpawnCause()))
+            // The transformed entity inherits the custom name of the original entity, which is the stack name
+            // unless the original entity was name-tagged or stack names are disabled.
+            boolean clearStackName = !stackedEntity.hasNameTag() && !plugin.getSettings().entitiesCustomName.isEmpty();
+            if (this.handleEntityTransform(transformedEntityBukkit, reason, stackedEntity.getStackAmount(),
+                    stackedEntity.getSpawnCause(), clearStackName))
                 stackedEntity.remove();
         }
     }
 
-    private boolean handleEntityTransform(Entity transformedEntityBukkit, String reason, int originalStackAmount, SpawnCause defaultCause) {
+    private boolean handleEntityTransform(Entity transformedEntityBukkit, String reason, int originalStackAmount,
+                                          SpawnCause defaultCause, boolean clearStackName) {
         if (!plugin.getSettings().entitiesFilteredTransforms.contains(reason))
             return false;
 
@@ -1006,9 +1011,28 @@ public final class EntitiesListener implements Listener {
         }
 
         if (multipleEntities) {
-            for (int i = 0; i < originalStackAmount - 1; i++) {
-                plugin.getSystemManager().spawnEntityWithoutStacking(transformedEntityBukkit.getLocation(),
-                        transformedEntityBukkit.getType().getEntityClass(), spawnCause);
+            if (clearStackName) {
+                transformedEntity.setCustomName(null);
+                transformedEntity.setCustomNameVisible(false);
+            }
+
+            int duplicatesAmount = originalStackAmount - 1;
+            if (duplicatesAmount > 0) {
+                SpawnCause duplicatesSpawnCause = spawnCause;
+                Location location = transformedEntityBukkit.getLocation();
+                // In some versions, the data of the transformed entity is set only after the event is called
+                // (for example, the villager data of cured zombie villagers), so it is duplicated a tick later.
+                Executor.sync(() -> {
+                    boolean transformedEntityValid = transformedEntity.getLivingEntity().isValid();
+                    for (int i = 0; i < duplicatesAmount; i++) {
+                        if (transformedEntityValid) {
+                            transformedEntity.spawnDuplicate(1, duplicatesSpawnCause);
+                        } else {
+                            plugin.getSystemManager().spawnEntityWithoutStacking(location,
+                                    transformedEntityBukkit.getType().getEntityClass(), duplicatesSpawnCause);
+                        }
+                    }
+                }, 1L);
             }
         } else {
             StackedEntity transformed = WStackedEntity.of(transformedEntityBukkit);
