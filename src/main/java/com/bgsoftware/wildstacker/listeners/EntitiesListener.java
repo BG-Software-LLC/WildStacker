@@ -919,12 +919,13 @@ public final class EntitiesListener implements Listener {
                 .orElse(false);
 
         //Need to add a delay so eggs will get removed from inventory
+        // Creakings are bound to their creaking heart only after the spawn event
         if (stackWithDelay || plugin.getProviders().handleEntityStackingWithDelay() ||
                 spawnCause == SpawnCause.SPAWNER_EGG || spawnCause == SpawnCause.CUSTOM ||
                 spawnCause == SpawnCause.COMMAND || spawnCause == SpawnCause.EGG ||
                 entityType == EntityTypes.WITHER || entityType == EntityTypes.IRON_GOLEM ||
-                entityType == EntityTypes.SNOW_GOLEM || entityType.isSlime() ||
-                !entity.isValid())
+                entityType == EntityTypes.SNOW_GOLEM || entityType == EntityTypes.CREAKING ||
+                entityType.isSlime() || !entity.isValid())
             Executor.sync(() -> stackedEntity.runStackAsync(entityConsumer), 1L);
         else
             stackedEntity.runStackAsync(entityConsumer);

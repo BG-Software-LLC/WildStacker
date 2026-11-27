@@ -270,6 +270,7 @@ entities:
     CHICKEN_TYPE: true
     COW_TYPE: true
     COPPER_GOLEM_WEATHER_STATE: true
+    CREAKING_HEART: true
     CREEPER_CHARGED: true
     ENDERMAN_CARRIED_BLOCK: true
     EXACT_AGE: false

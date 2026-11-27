@@ -34,6 +34,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Strider;
 import net.minecraft.world.entity.monster.ZombieVillager;
+import net.minecraft.world.entity.monster.creaking.Creaking;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Fireball;
@@ -44,8 +45,10 @@ import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.block.entity.CreakingHeartBlockEntity;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.CraftWorld;
+import org.bukkit.craftbukkit.entity.CraftCreaking;
 import org.bukkit.craftbukkit.entity.CraftEntity;
 import org.bukkit.craftbukkit.entity.CraftLivingEntity;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
@@ -66,6 +69,9 @@ import java.util.List;
 import java.util.Objects;
 
 public class NMSEntitiesImpl extends com.bgsoftware.wildstacker.nms.v1_21_4.AbstractNMSEntities {
+
+    // Spigot runs with obfuscated names, Paper with Mojang names.
+    private static final ReflectMethod<Void> CREAKING_HEART_CLEAR_CREAKING_INFO = initializeCreakingHeartClearInfo();
 
     private static final ReflectMethod<Void> ENTITY_ADD_ADDITIONAL_SAVE_DATA = new ReflectMethod<>(
             Entity.class, "b", CompoundTag.class);
@@ -145,7 +151,33 @@ public class NMSEntitiesImpl extends com.bgsoftware.wildstacker.nms.v1_21_4.Abst
     }
 
     @Override
+    public boolean isHeartBoundCreaking(LivingEntity livingEntity) {
+        return livingEntity instanceof CraftCreaking && ((CraftCreaking) livingEntity).getHandle().isHeartBound();
+    }
+
+    @Override
+    public void unlinkCreakingHeart(LivingEntity livingEntity) {
+        if (!(livingEntity instanceof CraftCreaking))
+            return;
+
+        Creaking creaking = ((CraftCreaking) livingEntity).getHandle();
+        BlockPos homePos = creaking.getHomePos();
+
+        if (homePos == null || !creaking.level().isLoaded(homePos))
+            return;
+
+        if (creaking.level().getBlockEntity(homePos) instanceof CreakingHeartBlockEntity creakingHeart &&
+                creakingHeart.isProtector(creaking))
+            CREAKING_HEART_CLEAR_CREAKING_INFO.invoke(creakingHeart);
+    }
+
+    @Override
     public StackCheckResult areSimilar(EntityTypes entityType, LivingEntity en1, LivingEntity en2) {
+        if (StackCheck.CREAKING_HEART.isEnabled() && StackCheck.CREAKING_HEART.isTypeAllowed(entityType)) {
+            if (isHeartBoundCreaking(en1) || isHeartBoundCreaking(en2))
+                return StackCheckResult.CREAKING_HEART;
+        }
+
         if (StackCheck.FROG_TOUNGE_TARGET.isEnabled() && StackCheck.FROG_TOUNGE_TARGET.isTypeAllowed(entityType)) {
             if (!Objects.equals(((Frog) en1).getTongueTarget(), ((Frog) en2).getTongueTarget()))
                 return StackCheckResult.FROG_TOUNGE_TARGET;
@@ -311,6 +343,14 @@ public class NMSEntitiesImpl extends com.bgsoftware.wildstacker.nms.v1_21_4.Abst
         net.minecraft.world.entity.raid.Raider raider =
                 (net.minecraft.world.entity.raid.Raider) ((CraftLivingEntity) bukkitRaider).getHandle();
         return raider.isCaptain();
+    }
+
+    private static ReflectMethod<Void> initializeCreakingHeartClearInfo() {
+        ReflectMethod<Void> obfuscatedMethod = new ReflectMethod<>(CreakingHeartBlockEntity.class, "k");
+        if (obfuscatedMethod.isValid())
+            return obfuscatedMethod;
+
+        return new ReflectMethod<>(CreakingHeartBlockEntity.class, "clearCreakingInfo");
     }
 
 }

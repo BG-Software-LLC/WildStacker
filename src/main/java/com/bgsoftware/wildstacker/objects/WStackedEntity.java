@@ -155,6 +155,9 @@ public final class WStackedEntity extends WAsyncStackedObject<LivingEntity> impl
                 object.setLeashHolder(null);
             }
 
+            // Creaking hearts should not wait for their removed creaking.
+            plugin.getNMSEntities().unlinkCreakingHeart(object);
+
             object.remove();
             Executor.sync(this::clearFlags, 100L);
         });

@@ -26,6 +26,7 @@ public enum StackCheck {
     CHICKEN_TYPE(EntityTypes.CHICKEN),
     COW_TYPE(EntityTypes.COW),
     COPPER_GOLEM_WEATHER_STATE(EntityTypes.COPPER_GOLEM),
+    CREAKING_HEART(EntityTypes.CREAKING),
     CREEPER_CHARGED(EntityTypes.CREEPER),
     ENDERMAN_CARRIED_BLOCK(EntityTypes.ENDERMAN),
     EXACT_AGE(),

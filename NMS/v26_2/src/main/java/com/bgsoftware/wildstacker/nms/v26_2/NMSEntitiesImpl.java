@@ -34,6 +34,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Strider;
+import net.minecraft.world.entity.monster.creaking.Creaking;
 import net.minecraft.world.entity.monster.zombie.ZombieVillager;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -44,12 +45,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.block.entity.CreakingHeartBlockEntity;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.craftbukkit.entity.CraftCow;
+import org.bukkit.craftbukkit.entity.CraftCreaking;
 import org.bukkit.craftbukkit.entity.CraftEntity;
 import org.bukkit.craftbukkit.entity.CraftHappyGhast;
 import org.bukkit.craftbukkit.entity.CraftLivingEntity;
@@ -157,6 +160,27 @@ public class NMSEntitiesImpl extends com.bgsoftware.wildstacker.nms.v26_2.Abstra
     }
 
     @Override
+    public boolean isHeartBoundCreaking(LivingEntity livingEntity) {
+        return livingEntity instanceof CraftCreaking && ((CraftCreaking) livingEntity).getHandle().isHeartBound();
+    }
+
+    @Override
+    public void unlinkCreakingHeart(LivingEntity livingEntity) {
+        if (!(livingEntity instanceof CraftCreaking))
+            return;
+
+        Creaking creaking = ((CraftCreaking) livingEntity).getHandle();
+        BlockPos homePos = creaking.getHomePos();
+
+        if (homePos == null || !creaking.level().isLoaded(homePos))
+            return;
+
+        if (creaking.level().getBlockEntity(homePos) instanceof CreakingHeartBlockEntity creakingHeart &&
+                creakingHeart.isProtector(creaking))
+            creakingHeart.clearCreakingInfo();
+    }
+
+    @Override
     public StackCheckResult areSimilar(EntityTypes entityType, LivingEntity en1, LivingEntity en2) {
         if (StackCheck.CHICKEN_TYPE.isEnabled() && StackCheck.CHICKEN_TYPE.isTypeAllowed(entityType)) {
             if (((org.bukkit.entity.Chicken) en1).getVariant() != ((org.bukkit.entity.Chicken) en2).getVariant())
@@ -166,6 +190,11 @@ public class NMSEntitiesImpl extends com.bgsoftware.wildstacker.nms.v26_2.Abstra
         if (StackCheck.COW_TYPE.isEnabled() && StackCheck.COW_TYPE.isTypeAllowed(entityType)) {
             if (((CraftCow) en1).getVariant() != ((CraftCow) en2).getVariant())
                 return StackCheckResult.COW_TYPE;
+        }
+
+        if (StackCheck.CREAKING_HEART.isEnabled() && StackCheck.CREAKING_HEART.isTypeAllowed(entityType)) {
+            if (isHeartBoundCreaking(en1) || isHeartBoundCreaking(en2))
+                return StackCheckResult.CREAKING_HEART;
         }
 
         if (StackCheck.FROG_TOUNGE_TARGET.isEnabled() && StackCheck.FROG_TOUNGE_TARGET.isTypeAllowed(entityType)) {

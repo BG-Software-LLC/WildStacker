@@ -101,6 +101,15 @@ public interface NMSEntities {
 
     StackCheckResult areSimilar(EntityTypes entityType, LivingEntity en1, LivingEntity en2);
 
+    default boolean isHeartBoundCreaking(LivingEntity livingEntity) {
+        // Implemented only in 1.21.4+, where creakings are bound to creaking hearts
+        return false;
+    }
+
+    default void unlinkCreakingHeart(LivingEntity livingEntity) {
+        // Implemented only in 1.21.4+, where creakings are bound to creaking hearts
+    }
+
     boolean checkEntityAttributes(Entity entity, Map<String, Object> attributes);
 
     void awardKillScore(Player damangerPlayer, Entity bukkitDamaged, Entity damagerEntity);

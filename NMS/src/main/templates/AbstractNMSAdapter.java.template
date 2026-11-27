@@ -99,6 +99,10 @@ public abstract class AbstractNMSAdapter implements NMSAdapter {
         for (String key : ENTITY_NBT_TAGS_TO_REMOVE)
             compoundTag.remove(key);
 
+        // Only the original creaking can be bound to its creaking heart.
+        if (plugin.getNMSEntities().isHeartBoundCreaking(sourceBukkit))
+            compoundTag.remove("home_pos");
+
         readAdditionalSaveData(target, compoundTag);
     }
 
