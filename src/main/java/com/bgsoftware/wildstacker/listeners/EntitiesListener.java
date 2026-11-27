@@ -59,6 +59,7 @@ import org.bukkit.event.entity.SheepDyeWoolEvent;
 import org.bukkit.event.entity.SheepRegrowWoolEvent;
 import org.bukkit.event.entity.SlimeSplitEvent;
 import org.bukkit.event.entity.SpawnerSpawnEvent;
+import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerShearEntityEvent;
@@ -67,6 +68,7 @@ import org.bukkit.event.vehicle.VehicleExitEvent;
 import org.bukkit.event.weather.LightningStrikeEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 
 import javax.annotation.Nullable;
 import java.util.Arrays;
@@ -106,7 +108,7 @@ public final class EntitiesListener implements Listener {
     private final FutureEntityTracker<Integer> slimeSplitTracker = new FutureEntityTracker<>();
     private final FutureEntityTracker<Integer> mushroomTracker = new FutureEntityTracker<>();
     private final FutureEntityTracker<SpawnEggTrackedData> spawnEggTracker = new FutureEntityTracker<>();
-    private final FutureEntityTracker<Integer> bucketEntityTracker = new FutureEntityTracker<>();
+    private final FutureEntityTracker<BucketTrackedData> bucketEntityTracker = new FutureEntityTracker<>();
     private final WildStackerPlugin plugin;
 
     private boolean duplicateCow = false;
@@ -240,7 +242,7 @@ public final class EntitiesListener implements Listener {
                 !plugin.getSettings().entitiesStackingEnabled || e.getItem() == null)
             return;
 
-        handleBucketEntityPlace(e.getItem());
+        handleSulfurCubeBucketInteract(e.getItem());
         handleSpawnEggInteractionInternal(e.getItem(), e.getClickedBlock(), e.getBlockFace(), e);
     }
 
@@ -283,17 +285,45 @@ public final class EntitiesListener implements Listener {
         if (spawnCause != SpawnCause.BUCKET || !EntityUtils.isStackable(e.getEntity()))
             return;
 
-        Optional<Integer> stackAmountOpt = bucketEntityTracker.getTrackedData();
-        if (!stackAmountOpt.isPresent())
+        Optional<BucketTrackedData> bucketDataOptional = bucketEntityTracker.getTrackedData();
+        if (!bucketDataOptional.isPresent())
             return;
 
-        int stackAmount = stackAmountOpt.get();
+        BucketTrackedData bucketData = bucketDataOptional.get();
+
+        // Make sure the entity was spawned from the bucket that was tracked.
+        if (bucketData.bucketType != getBucketType(e.getEntity()))
+            return;
+
         EntityStorage.setMetadata(e.getEntity(), EntityFlag.SPAWN_CAUSE, spawnCause);
         StackedEntity stackedEntity = WStackedEntity.of(e.getEntity());
-        stackedEntity.setStackAmount(stackAmount, false);
+        stackedEntity.setStackAmount(bucketData.stackAmount, false);
         Executor.sync(stackedEntity::updateName, 1L);
 
         bucketEntityTracker.resetTracker();
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBucketEntityPlace(PlayerBucketEmptyEvent e) {
+        Material bucketType = e.getBucket();
+
+        if (!plugin.getSettings().entitiesStackingEnabled ||
+                (bucketType != SULFUR_CUBE_BUCKET && !Materials.isFishBucket(bucketType)))
+            return;
+
+        // The entity is spawned right after this event, so the bucket's stack amount is tracked here.
+        PlayerInventory playerInventory = e.getPlayer().getInventory();
+        ItemStack usedItem = ItemUtils.getItemFromHand(playerInventory, ItemUtils.getHand(e));
+        // PlayerBucketEvent#getHand does not exist in older versions, therefore the off-hand is checked as well.
+        if (usedItem == null || usedItem.getType() != bucketType)
+            usedItem = ItemUtils.getItemInOffhand(playerInventory);
+
+        if (usedItem == null || usedItem.getType() != bucketType) {
+            bucketEntityTracker.resetTracker();
+            return;
+        }
+
+        trackBucketEntity(usedItem);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -309,22 +339,7 @@ public final class EntitiesListener implements Listener {
         if (stackedEntity.getStackAmount() <= 1)
             return;
 
-        Material fishBucketType = null;
-
-        switch (EntityTypes.fromEntity((LivingEntity) e.getRightClicked())) {
-            case COD:
-                fishBucketType = COD_BUCKET;
-                break;
-            case PUFFERFISH:
-                fishBucketType = PUFFERFISH_BUCKET;
-                break;
-            case SALMON:
-                fishBucketType = SALMON_BUCKET;
-                break;
-            case TROPICAL_FISH:
-                fishBucketType = TROPICAL_FISH_BUCKET;
-                break;
-        }
+        Material fishBucketType = getBucketType((LivingEntity) e.getRightClicked());
 
         if (fishBucketType == null)
             return;
@@ -693,15 +708,41 @@ public final class EntitiesListener implements Listener {
      *  General methods
      */
 
-    private void handleBucketEntityPlace(ItemStack usedItem) {
-        Material itemType = usedItem.getType();
+    @Nullable
+    private static Material getBucketType(LivingEntity livingEntity) {
+        switch (EntityTypes.fromEntity(livingEntity)) {
+            case COD:
+                return COD_BUCKET;
+            case PUFFERFISH:
+                return PUFFERFISH_BUCKET;
+            case SALMON:
+                return SALMON_BUCKET;
+            case TROPICAL_FISH:
+                return TROPICAL_FISH_BUCKET;
+            case SULFUR_CUBE:
+                return SULFUR_CUBE_BUCKET;
+            default:
+                return null;
+        }
+    }
 
-        if (itemType != SULFUR_CUBE_BUCKET && !Materials.isFishBucket(itemType))
-            return;
+    private void handleSulfurCubeBucketInteract(ItemStack usedItem) {
+        // PlayerBucketEmptyEvent is not called for sulfur cube buckets in Spigot and Paper before 26.3,
+        // therefore they are also tracked when interacting with them.
+        if (SULFUR_CUBE_BUCKET != null && usedItem.getType() == SULFUR_CUBE_BUCKET)
+            trackBucketEntity(usedItem);
+    }
 
+    private void trackBucketEntity(ItemStack usedItem) {
         int stackAmount = ItemUtils.getSpawnerItemAmount(usedItem);
-        if (stackAmount > 1)
-            bucketEntityTracker.startTracking(stackAmount, 1);
+        if (stackAmount <= 1) {
+            bucketEntityTracker.resetTracker();
+            return;
+        }
+
+        bucketEntityTracker.startTracking(new BucketTrackedData(stackAmount, usedItem.getType()), 1);
+        // Clear the tracker in case no entity was spawned from the bucket.
+        Executor.sync(bucketEntityTracker::resetTracker, 1L);
     }
 
     public boolean handleSpawnEggInteraction(@Nullable ItemStack usedItem, Block clickedBlock, BlockFace blockFace, PlayerInteractEvent event) {
@@ -733,13 +774,22 @@ public final class EntitiesListener implements Listener {
                 Location toSpawn = clickedBlock.getRelative(blockFace).getLocation().add(0.5, 0, 0.5);
                 if (toSpawn.getBlock().getType() != Material.AIR)
                     toSpawn = toSpawn.add(0, 1, 0);
+                // The entity is spawned right away, therefore the tracker must be started before spawning it.
+                trackSpawnEgg(trackedData);
                 plugin.getSystemManager().spawnEntityWithoutStacking(toSpawn, nmsEntityType.getEntityClass(), SpawnCause.SPAWNER_EGG);
+                return true;
             }
         }
 
-        this.spawnEggTracker.startTracking(trackedData, 1);
+        trackSpawnEgg(trackedData);
 
         return true;
+    }
+
+    private void trackSpawnEgg(SpawnEggTrackedData trackedData) {
+        this.spawnEggTracker.startTracking(trackedData, 1);
+        // Clear the tracker in case no entity was spawned from the egg.
+        Executor.sync(this.spawnEggTracker::resetTracker, 1L);
     }
 
     // Handle entity removed from world.
@@ -1128,6 +1178,18 @@ public final class EntitiesListener implements Listener {
 
             void apply(Material itemType, int count);
 
+        }
+
+    }
+
+    private static class BucketTrackedData {
+
+        private final int stackAmount;
+        private final Material bucketType;
+
+        BucketTrackedData(int stackAmount, Material bucketType) {
+            this.stackAmount = stackAmount;
+            this.bucketType = bucketType;
         }
 
     }

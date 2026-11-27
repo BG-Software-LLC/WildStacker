@@ -16,9 +16,8 @@ public final class FutureEntityTracker<T> {
     }
 
     public void resetTracker() {
-        if (entitiesToTrack > 0) {
-            entitiesToTrack = 0;
-        }
+        this.trackedData = null;
+        this.entitiesToTrack = 0;
     }
 
     public Optional<T> getTrackedData() {
