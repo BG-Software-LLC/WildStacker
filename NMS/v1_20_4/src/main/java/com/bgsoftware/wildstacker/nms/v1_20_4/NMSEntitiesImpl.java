@@ -285,4 +285,11 @@ public class NMSEntitiesImpl extends com.bgsoftware.wildstacker.nms.v1_20_4.Abst
         }
     }
 
+    @Override
+    public boolean isRaidCaptain(org.bukkit.entity.LivingEntity bukkitRaider) {
+        net.minecraft.world.entity.raid.Raider raider =
+                (net.minecraft.world.entity.raid.Raider) ((CraftLivingEntity) bukkitRaider).getHandle();
+        return raider.isCaptain();
+    }
+
 }

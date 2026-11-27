@@ -101,7 +101,9 @@ public class LootParser {
                     lootCommands.add(parseLootCommand((JSONObject) element)));
         }
 
-        return new LootPair(lootItems, lootCommands, chance, lootingChance, entityFilters, killerFilters, vehicleFilters);
+        boolean captainOnly = Boolean.TRUE.equals(jsonObject.get("captain"));
+
+        return new LootPair(lootItems, lootCommands, chance, lootingChance, captainOnly, entityFilters, killerFilters, vehicleFilters);
     }
 
     public static LootItem parseLootItem(JSONObject jsonObject) {

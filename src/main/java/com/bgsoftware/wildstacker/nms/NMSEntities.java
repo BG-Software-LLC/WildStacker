@@ -78,6 +78,12 @@ public interface NMSEntities {
         // Implemented only in 1.21.6+ for Happy Ghasts
     }
 
+    // Whether the raider is a captain the way vanilla checks it: a patrol leader that wears the ominous banner.
+    default boolean isRaidCaptain(LivingEntity raider) {
+        // Implemented only in versions that have raiders
+        return ((org.bukkit.entity.Raider) raider).isPatrolLeader();
+    }
+
     void setTurtleEgg(Entity turtle);
 
     Location getTurtleHome(Entity turtle);

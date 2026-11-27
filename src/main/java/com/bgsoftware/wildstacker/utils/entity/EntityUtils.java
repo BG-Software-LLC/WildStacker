@@ -481,24 +481,27 @@ public final class EntityUtils {
                 (!(animal instanceof Tameable) || ((Tameable) animal).isTamed());
     }
 
-    public static List<ItemStack> getEquipment(LivingEntity livingEntity, int lootBonusLevel) {
+    // When isEntityKilled is false, only other entities of the stack of the entity died. Equipment the entity
+    // keeps afterwards (see #clearEquipment) is not dropped in that case, so it is dropped only once,
+    // when the entity itself dies.
+    public static List<ItemStack> getEquipment(LivingEntity livingEntity, int lootBonusLevel, boolean isEntityKilled) {
         List<ItemStack> drops = new LinkedList<>();
 
         EntityEquipment bukkitEntityEquipment = livingEntity.getEquipment();
         INMSEntityEquipment entityEquipment = plugin.getNMSAdapter().createEntityEquipmentWrapper(bukkitEntityEquipment);
 
         addDropArmor(drops, livingEntity, entityEquipment.getItemInMainHand(), lootBonusLevel,
-                entityEquipment.getItemInMainHandDropChance());
+                entityEquipment.getItemInMainHandDropChance(), isEntityKilled);
 
         if (ServerVersion.isAtLeast(ServerVersion.v1_9)) {
             addDropArmor(drops, livingEntity, entityEquipment.getItemInOffHand(), lootBonusLevel,
-                    entityEquipment.getItemInOffHandDropChance());
+                    entityEquipment.getItemInOffHandDropChance(), isEntityKilled);
         }
 
-        addDropArmor(drops, livingEntity, bukkitEntityEquipment.getHelmet(), lootBonusLevel, bukkitEntityEquipment.getHelmetDropChance());
-        addDropArmor(drops, livingEntity, bukkitEntityEquipment.getChestplate(), lootBonusLevel, bukkitEntityEquipment.getChestplateDropChance());
-        addDropArmor(drops, livingEntity, bukkitEntityEquipment.getLeggings(), lootBonusLevel, bukkitEntityEquipment.getLeggingsDropChance());
-        addDropArmor(drops, livingEntity, bukkitEntityEquipment.getBoots(), lootBonusLevel, bukkitEntityEquipment.getBootsDropChance());
+        addDropArmor(drops, livingEntity, bukkitEntityEquipment.getHelmet(), lootBonusLevel, bukkitEntityEquipment.getHelmetDropChance(), isEntityKilled);
+        addDropArmor(drops, livingEntity, bukkitEntityEquipment.getChestplate(), lootBonusLevel, bukkitEntityEquipment.getChestplateDropChance(), isEntityKilled);
+        addDropArmor(drops, livingEntity, bukkitEntityEquipment.getLeggings(), lootBonusLevel, bukkitEntityEquipment.getLeggingsDropChance(), isEntityKilled);
+        addDropArmor(drops, livingEntity, bukkitEntityEquipment.getBoots(), lootBonusLevel, bukkitEntityEquipment.getBootsDropChance(), isEntityKilled);
 
         switch (EntityTypes.fromEntity(livingEntity)) {
             case PIG:
@@ -698,7 +701,13 @@ public final class EntityUtils {
         }
     }
 
-    private static void addDropArmor(List<ItemStack> drops, LivingEntity livingEntity, ItemStack itemStack, int lootBonusLevel, double dropChance) {
+    private static void addDropArmor(List<ItemStack> drops, LivingEntity livingEntity, ItemStack itemStack, int lootBonusLevel,
+                                     double dropChance, boolean isEntityKilled) {
+        // Equipment that is not cleared after the drops are calculated (see #clearEquipment) is dropped
+        // only when the entity itself dies, so it is not dropped again for every other entity of its stack.
+        if (!isEntityKilled && !plugin.getSettings().entitiesClearEquipment && dropChance < 2.0F)
+            return;
+
         ThreadLocalRandom random = ThreadLocalRandom.current();
         if (itemStack != null && itemStack.getType() != Material.AIR &&
                 (CURSE_OF_VANISH == null || itemStack.getEnchantmentLevel(CURSE_OF_VANISH) <= 0) &&

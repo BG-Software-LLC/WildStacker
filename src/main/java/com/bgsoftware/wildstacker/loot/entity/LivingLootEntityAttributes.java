@@ -1,5 +1,6 @@
 package com.bgsoftware.wildstacker.loot.entity;
 
+import com.bgsoftware.wildstacker.WildStackerPlugin;
 import com.bgsoftware.wildstacker.api.enums.EntityFlag;
 import com.bgsoftware.wildstacker.api.enums.SpawnCause;
 import com.bgsoftware.wildstacker.api.loot.LootEntityAttributes;
@@ -17,6 +18,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 public class LivingLootEntityAttributes extends CustomLootEntityAttributes {
+
+    private static final WildStackerPlugin plugin = WildStackerPlugin.getPlugin();
 
     private final Entity entity;
     private final StackedEntity stackedEntity;
@@ -153,11 +156,6 @@ public class LivingLootEntityAttributes extends CustomLootEntityAttributes {
 
     @Override
     public boolean isRaidCaptain() {
-        return super.isRaidCaptain() || isRaidCaptainFromEntity();
-    }
-
-    private boolean isRaidCaptainFromEntity() {
-        org.bukkit.entity.Raider raider = (org.bukkit.entity.Raider) this.entity;
-        return raider.isPatrolLeader();
+        return super.isRaidCaptain() || plugin.getNMSEntities().isRaidCaptain((org.bukkit.entity.LivingEntity) this.entity);
     }
 }

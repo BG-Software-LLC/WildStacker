@@ -18,9 +18,10 @@ public class LootPair extends FilteredLoot {
     private final List<LootItem> lootItems = new LinkedList<>();
     private final List<LootCommand> lootCommands = new LinkedList<>();
     private final double chance, lootingChance;
+    private final boolean captainOnly;
 
     public LootPair(List<LootItem> lootItems, List<LootCommand> lootCommands, double chance,
-                    double lootingChance, List<Predicate<LootEntityAttributes>> entityFilters,
+                    double lootingChance, boolean captainOnly, List<Predicate<LootEntityAttributes>> entityFilters,
                     List<Predicate<LootEntityAttributes>> killerFilters,
                     List<Predicate<LootEntityAttributes>> vehicleFilters) {
         super(entityFilters, killerFilters, vehicleFilters);
@@ -28,6 +29,7 @@ public class LootPair extends FilteredLoot {
         this.lootCommands.addAll(lootCommands);
         this.chance = chance;
         this.lootingChance = lootingChance;
+        this.captainOnly = captainOnly;
     }
 
     public List<ItemStack> getItems(LootEntityAttributes lootEntityAttributes, int amountOfPairs, int lootBonusLevel) {
@@ -77,6 +79,11 @@ public class LootPair extends FilteredLoot {
 
     public double getChance() {
         return chance;
+    }
+
+    // Pairs of raid captains. Only the entity itself can be the captain, not the rest of its stack.
+    public boolean isCaptainOnly() {
+        return captainOnly;
     }
 
     @Override

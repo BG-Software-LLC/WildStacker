@@ -357,4 +357,11 @@ public class NMSEntitiesImpl extends com.bgsoftware.wildstacker.nms.v26_1.Abstra
         return new ClientboundAddEntityPacket(entity, 0, blockPos);
     }
 
+    @Override
+    public boolean isRaidCaptain(org.bukkit.entity.LivingEntity bukkitRaider) {
+        net.minecraft.world.entity.raid.Raider raider =
+                (net.minecraft.world.entity.raid.Raider) ((CraftLivingEntity) bukkitRaider).getHandle();
+        return raider.isCaptain();
+    }
+
 }

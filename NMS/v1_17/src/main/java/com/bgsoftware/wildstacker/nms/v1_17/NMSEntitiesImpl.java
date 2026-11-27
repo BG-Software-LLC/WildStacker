@@ -230,4 +230,13 @@ public class NMSEntitiesImpl extends com.bgsoftware.wildstacker.nms.v1_17.Abstra
         return CraftEventFactory.callPlayerItemMendEvent(serverPlayer, experienceOrb, itemStack, repairAmount);
     }
 
+    @Override
+    public boolean isRaidCaptain(org.bukkit.entity.LivingEntity bukkitRaider) {
+        net.minecraft.world.entity.raid.Raider raider =
+                (net.minecraft.world.entity.raid.Raider) ((CraftLivingEntity) bukkitRaider).getHandle();
+        return raider.isPatrolLeader() && net.minecraft.world.item.ItemStack.matches(
+                raider.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD),
+                net.minecraft.world.entity.raid.Raid.getLeaderBannerInstance());
+    }
+
 }

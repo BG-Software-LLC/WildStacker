@@ -4,6 +4,7 @@ import com.bgsoftware.wildstacker.WildStackerPlugin;
 import com.bgsoftware.wildstacker.api.loot.LootEntityAttributes;
 import com.bgsoftware.wildstacker.api.objects.StackedEntity;
 import com.bgsoftware.wildstacker.loot.entity.LivingLootEntityAttributes;
+import com.bgsoftware.wildstacker.objects.WStackedEntity;
 import com.bgsoftware.wildstacker.utils.Random;
 import com.bgsoftware.wildstacker.utils.entity.EntityUtils;
 import org.bukkit.entity.Entity;
@@ -56,10 +57,14 @@ public class LootTable implements com.bgsoftware.wildstacker.api.loot.LootTable 
                     (!lootEntityAttributes.isIgnoreEntityVehicle() && !lootPair.checkVehicle(vehicleEntityData)))
                 continue;
 
-            int amountOfPairs = (int) (lootPair.getChance() * amountOfDifferentPairs / 100);
+            // Only the entity itself can be the captain of its stack, so loot of raid captains is given once.
+            int amountOfPairsToCheck = lootPair.isCaptainOnly() ?
+                    Math.min(1, amountOfDifferentPairs) : amountOfDifferentPairs;
+
+            int amountOfPairs = (int) (lootPair.getChance() * amountOfPairsToCheck / 100);
 
             if (amountOfPairs == 0) {
-                amountOfPairs = Random.nextChance(lootPair.getChance(), amountOfDifferentPairs);
+                amountOfPairs = Random.nextChance(lootPair.getChance(), amountOfPairsToCheck);
             }
 
             drops.addAll(lootPair.getItems(lootEntityAttributes, amountOfPairs, lootBonusLevel));
@@ -74,7 +79,8 @@ public class LootTable implements com.bgsoftware.wildstacker.api.loot.LootTable 
             Entity entity = ((LivingLootEntityAttributes) lootEntityAttributes).getEntity();
             if (entity instanceof LivingEntity) {
                 if (dropEquipment) {
-                    drops.addAll(EntityUtils.getEquipment((LivingEntity) entity, lootBonusLevel));
+                    drops.addAll(EntityUtils.getEquipment((LivingEntity) entity, lootBonusLevel,
+                            isEntityKilled((LivingEntity) entity)));
                 }
 
                 EntityUtils.clearEquipment((LivingEntity) entity);
@@ -82,6 +88,12 @@ public class LootTable implements com.bgsoftware.wildstacker.api.loot.LootTable 
         }
 
         return drops;
+    }
+
+    // The entity itself dies only when its entire stack is killed. Until then, the equipment it keeps belongs
+    // to it alone, and should not be dropped for the other entities of its stack.
+    private static boolean isEntityKilled(LivingEntity livingEntity) {
+        return !EntityUtils.isStackable(livingEntity) || WStackedEntity.of(livingEntity).getStackAmount() <= 0;
     }
 
     @Override

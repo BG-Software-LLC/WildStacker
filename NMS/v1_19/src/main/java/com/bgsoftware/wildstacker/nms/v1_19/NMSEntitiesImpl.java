@@ -254,4 +254,13 @@ public class NMSEntitiesImpl extends com.bgsoftware.wildstacker.nms.v1_19.Abstra
                 repairAmount, experienceOrb::xpToDurability);
     }
 
+    @Override
+    public boolean isRaidCaptain(org.bukkit.entity.LivingEntity bukkitRaider) {
+        net.minecraft.world.entity.raid.Raider raider =
+                (net.minecraft.world.entity.raid.Raider) ((CraftLivingEntity) bukkitRaider).getHandle();
+        return raider.isPatrolLeader() && net.minecraft.world.item.ItemStack.matches(
+                raider.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD),
+                net.minecraft.world.entity.raid.Raid.getLeaderBannerInstance());
+    }
+
 }

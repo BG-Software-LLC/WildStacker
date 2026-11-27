@@ -189,6 +189,9 @@ public final class DeathSimulation {
 
         int unstackAmountExp = plugin.getSettings().multiplyExp ? unstackAmount : 1;
 
+        // Checked before the drops are calculated, as the captain's banner is cleared with them.
+        boolean isRaidCaptain = EntityTypes.fromEntity(livingEntity).isRaider() && plugin.getNMSEntities().isRaidCaptain(livingEntity);
+
         Executor.async(() -> {
             livingEntity.setFireTicks(fireTicks);
 
@@ -280,7 +283,12 @@ public final class DeathSimulation {
                 }
 
                 if (isSourceKillerPlayer)
-                    attemptJoinRaid((Player) sourceKiller, livingEntity);
+                    attemptJoinRaid((Player) sourceKiller, livingEntity, isRaidCaptain);
+
+                // The captain was killed, the rest of the stack are not captains. Otherwise, the entity becomes
+                // a captain again when it picks up its dropped banner.
+                if (isRaidCaptain && realStackAmount > 0)
+                    ((org.bukkit.entity.Raider) livingEntity).setPatrolLeader(false);
 
                 ((WStackedEntity) stackedEntity).setDeadFlag(false);
 
@@ -486,13 +494,13 @@ public final class DeathSimulation {
         }
     }
 
-    private static void attemptJoinRaid(Player killer, LivingEntity livingEntity) {
+    private static void attemptJoinRaid(Player killer, LivingEntity livingEntity, boolean isRaidCaptain) {
         if (killer == null || !EntityTypes.fromEntity(livingEntity).isRaider())
             return;
 
         org.bukkit.entity.Raider raider = (org.bukkit.entity.Raider) livingEntity;
 
-        if (raider.isPatrolLeader() && ServerVersion.isLessThan(ServerVersion.v1_21)) {
+        if (isRaidCaptain && ServerVersion.isLessThan(ServerVersion.v1_21)) {
             killer.addPotionEffect(new PotionEffect(
                     BAD_OMEN,
                     120000,

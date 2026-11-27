@@ -754,4 +754,12 @@ public final class NMSEntitiesImpl implements NMSEntities {
         }
     }
 
+    @Override
+    public boolean isRaidCaptain(org.bukkit.entity.LivingEntity bukkitRaider) {
+        EntityLiving raider = ((CraftLivingEntity) bukkitRaider).getHandle();
+        return ((org.bukkit.entity.Raider) bukkitRaider).isPatrolLeader() && ItemStack.matches(
+                raider.getEquipment(net.minecraft.server.v1_16_R3.EnumItemSlot.HEAD),
+                net.minecraft.server.v1_16_R3.Raid.s());
+    }
+
 }
