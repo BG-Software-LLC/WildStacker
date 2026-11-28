@@ -25,12 +25,14 @@ public class ItemModifiers {
                 }
             }
 
-            int itemAmount = Random.nextInt(min + lootingBonusMin, max + lootingBonusMax, amountOfItems);
+            int itemAmount = limit < 0 ? Random.nextIntSum(min, max, amountOfItems) +
+                    Random.nextIntSum(lootingBonusMin, lootingBonusMax, amountOfItems) :
+                    Random.nextLimitedIntSum(min, max, lootingBonusMin, lootingBonusMax, limit, amountOfItems);
 
             if (itemAmount <= 0)
                 return false;
 
-            itemStack.setAmount(limit < 0 || itemAmount < limit ? itemAmount : limit);
+            itemStack.setAmount(itemAmount);
 
             return true;
         };

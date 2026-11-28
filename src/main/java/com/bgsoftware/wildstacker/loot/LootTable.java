@@ -48,7 +48,7 @@ public class LootTable implements com.bgsoftware.wildstacker.api.loot.LootTable 
         LootEntityAttributes vehicleEntityData = lootEntityAttributes.getVehicle();
 
         int amountOfDifferentPairs = max == -1 || min == -1 ? stackAmount : max == min ? max * stackAmount :
-                Random.nextInt(min, max, stackAmount);
+                Random.nextIntSum(min, max, stackAmount);
 
         for (LootPair lootPair : this.lootPairs) {
             if (!lootPair.checkEntity(lootEntityAttributes) ||
@@ -61,11 +61,9 @@ public class LootTable implements com.bgsoftware.wildstacker.api.loot.LootTable 
             int amountOfPairsToCheck = lootPair.isCaptainOnly() ?
                     Math.min(1, amountOfDifferentPairs) : amountOfDifferentPairs;
 
-            int amountOfPairs = (int) (lootPair.getChance() * amountOfPairsToCheck / 100);
-
-            if (amountOfPairs == 0) {
-                amountOfPairs = Random.nextChance(lootPair.getChance(), amountOfPairsToCheck);
-            }
+            double pairChance = lootPair.getChance();
+            int amountOfPairs = pairChance >= 100 ? (int) (pairChance * amountOfPairsToCheck / 100) :
+                    Random.nextChance(pairChance, amountOfPairsToCheck);
 
             drops.addAll(lootPair.getItems(lootEntityAttributes, amountOfPairs, lootBonusLevel));
             LootEntityAttributes killerEntityDataToCheck = sourceKillerEntityData == null ? directKillerEntityData : sourceKillerEntityData;

@@ -43,11 +43,9 @@ public class LootPair extends FilteredLoot {
                     !lootItem.checkEntity(lootEntityAttributes))
                 continue;
 
-            int amountOfItems = (int) (lootItem.getChance(lootBonusLevel, lootingChance) * amountOfPairs / 100);
-
-            if (amountOfItems == 0) {
-                amountOfItems = Random.nextChance(lootItem.getChance(lootBonusLevel, lootingChance), amountOfPairs);
-            }
+            double itemChance = lootItem.getChance(lootBonusLevel, lootingChance);
+            int amountOfItems = itemChance >= 100 ? (int) (itemChance * amountOfPairs / 100) :
+                    Random.nextChance(itemChance, amountOfPairs);
 
             ItemStack itemStack = lootItem.getItemStack(lootEntityAttributes, amountOfItems, lootBonusLevel);
 
@@ -65,11 +63,9 @@ public class LootPair extends FilteredLoot {
             if (!lootCommand.getRequiredPermission().isEmpty() && !player.hasPermission(lootCommand.getRequiredPermission()))
                 continue;
 
-            int amountOfCommands = (int) (lootCommand.getChance(lootBonusLevel, lootingChance) * amountOfPairs / 100);
-
-            if (amountOfCommands == 0) {
-                amountOfCommands = Random.nextChance(lootCommand.getChance(lootBonusLevel, lootingChance), amountOfPairs);
-            }
+            double commandChance = lootCommand.getChance(lootBonusLevel, lootingChance);
+            int amountOfCommands = commandChance >= 100 ? (int) (commandChance * amountOfPairs / 100) :
+                    Random.nextChance(commandChance, amountOfPairs);
 
             commands.addAll(lootCommand.getCommands(player, amountOfCommands));
         }

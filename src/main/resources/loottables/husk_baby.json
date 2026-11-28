@@ -13,23 +13,39 @@
       ]
     },
     {
-      "chance": 1.5,
+      "killedByPlayer": true,
+      "chance": 100,
+      "lootingChance": 0.33,
       "items": [
         {
           "type": "IRON_INGOT",
-          "chance": 33,
+          "chance": 0.825,
           "min": 1,
           "max": 1
-        },
+        }
+      ]
+    },
+    {
+      "killedByPlayer": true,
+      "chance": 100,
+      "lootingChance": 0.33,
+      "items": [
         {
           "type": "CARROT",
-          "chance": 33,
+          "chance": 0.825,
           "min": 1,
           "max": 1
-        },
+        }
+      ]
+    },
+    {
+      "killedByPlayer": true,
+      "chance": 100,
+      "lootingChance": 0.34,
+      "items": [
         {
           "type": "POTATO",
-          "chance": 34,
+          "chance": 0.85,
           "min": 1,
           "max": 1,
           "burnable": {

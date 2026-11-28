@@ -49,32 +49,54 @@
     },
     {
       "killedByPlayer": true,
-      "chance": 2.5,
+      "chance": 100,
+      "lootingChance": 0.6,
       "items": [
         {
           "type": "RAW_FISH",
-          "chance": 60,
+          "chance": 1.5,
           "min": 1,
           "max": 1
-        },
+        }
+      ]
+    },
+    {
+      "killedByPlayer": true,
+      "chance": 100,
+      "lootingChance": 0.25,
+      "items": [
         {
           "type": "RAW_FISH",
           "data": 1,
-          "chance": 25,
+          "chance": 0.625,
           "min": 1,
           "max": 1
-        },
+        }
+      ]
+    },
+    {
+      "killedByPlayer": true,
+      "chance": 100,
+      "lootingChance": 0.13,
+      "items": [
         {
           "type": "RAW_FISH",
           "data": 2,
-          "chance": 13,
+          "chance": 0.325,
           "min": 1,
           "max": 1
-        },
+        }
+      ]
+    },
+    {
+      "killedByPlayer": true,
+      "chance": 100,
+      "lootingChance": 0.02,
+      "items": [
         {
           "type": "RAW_FISH",
           "data": 3,
-          "chance": 2,
+          "chance": 0.05,
           "min": 1,
           "max": 1
         }

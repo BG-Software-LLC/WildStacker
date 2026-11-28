@@ -14,12 +14,12 @@
     },
     {
       "killedByPlayer": true,
-      "chance": 5,
+      "chance": 100,
       "lootingChance": 1,
       "items": [
         {
           "type": "COPPER_INGOT",
-          "chance": 100,
+          "chance": 5,
           "min": 1,
           "max": 1
         }
