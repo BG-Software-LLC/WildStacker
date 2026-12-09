@@ -12,7 +12,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.WorldgenRandom;
 import org.bukkit.entity.EntityType;
 
 public class NMSSpawnersImpl extends com.bgsoftware.wildstacker.nms.v1_21.AbstractNMSSpawners {
@@ -87,8 +86,7 @@ public class NMSSpawnersImpl extends com.bgsoftware.wildstacker.nms.v1_21.Abstra
                 return true;
 
             ChunkPos chunkPos = new ChunkPos(position);
-            boolean isSlimeChunk = WorldgenRandom.seedSlimeChunk(chunkPos.x, chunkPos.z, world.getSeed(),
-                    world.spigotConfig.slimeSeed).nextInt(10) == 0;
+            boolean isSlimeChunk = world.getWorld().getChunkAt(chunkPos.x, chunkPos.z).isSlimeChunk();
             return isSlimeChunk && position.getY() < 40;
         }, EntityType.SLIME);
 
