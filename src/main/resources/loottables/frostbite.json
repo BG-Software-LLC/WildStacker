@@ -1,0 +1,40 @@
+{
+  "pairs": [
+    {
+      "chance": 100,
+      "items": [
+        {
+          "type": "ROTTEN_FLESH",
+          "chance": 100,
+          "min": 0,
+          "max": 2,
+          "looting": true
+        }
+      ]
+    },
+    {
+      "chance": 100,
+      "items": [
+        {
+          "type": "ICE_BALL",
+          "chance": 100,
+          "min": 0,
+          "max": 3,
+          "looting": true
+        }
+      ]
+    },
+    {
+      "killer": [
+        "WITHER"
+      ],
+      "chance": 100,
+      "items": [
+        {
+          "type": "WITHER_ROSE",
+          "chance": 100
+        }
+      ]
+    }
+  ]
+}

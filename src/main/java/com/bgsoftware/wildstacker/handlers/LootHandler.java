@@ -121,6 +121,7 @@ public final class LootHandler {
         saveLootTable(EntityTypes.EVOKER, "evoker");
         saveLootTable(EntityTypes.FOX, "fox", "fox_baby");
         saveLootTable(EntityTypes.FROG, "frog");
+        saveLootTable(EntityTypes.FROSTBITE, "frostbite");
         saveLootTable("ghast");
         saveLootTable("giant");
         saveLootTable(EntityTypes.GLOW_SQUID, "glow_squid");
