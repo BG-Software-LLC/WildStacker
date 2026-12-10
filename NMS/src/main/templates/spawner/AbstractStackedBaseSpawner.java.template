@@ -470,7 +470,7 @@ public abstract class AbstractStackedBaseSpawner extends BaseSpawner {
                 finalizeSpawn(mob, serverLevel);
             }
 
-            if (serverLevel.spigotConfig.nerfSpawnerMobs) {
+            if (isNerfSpawnerMobs(serverLevel)) {
                 mob.aware = false;
             }
 
@@ -519,6 +519,8 @@ public abstract class AbstractStackedBaseSpawner extends BaseSpawner {
     protected abstract boolean shouldFinalizeSpawn(CompoundTag compoundTag);
 
     protected abstract void finalizeSpawn(Mob mob, ServerLevel serverLevel);
+
+    protected abstract boolean isNerfSpawnerMobs(ServerLevel serverLevel);
 
     private boolean addEntity(ServerLevel serverLevel, Entity entity) {
         entity.valid = false;
