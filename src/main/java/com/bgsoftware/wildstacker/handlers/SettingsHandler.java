@@ -17,6 +17,7 @@ import com.bgsoftware.wildstacker.objects.WStackedBarrel;
 import com.bgsoftware.wildstacker.objects.WStackedEntity;
 import com.bgsoftware.wildstacker.objects.WStackedItem;
 import com.bgsoftware.wildstacker.objects.WStackedSpawner;
+import com.bgsoftware.wildstacker.utils.GeneralUtils;
 import com.bgsoftware.wildstacker.utils.ServerVersion;
 import com.bgsoftware.wildstacker.utils.data.structures.Fast2EnumsArray;
 import com.bgsoftware.wildstacker.utils.data.structures.Fast2EnumsMap;
@@ -72,7 +73,7 @@ public final class SettingsHandler {
     public final long databaseMySQLMaxLifetime;
 
     //Global settings
-    public final String giveItemName, killTaskTimeCommand;
+    public final String giveItemName, killTaskTimeCommand, amountGroupingSeparator;
     public final ItemStack inspectTool, simulateTool;
     public final boolean deleteInvalidWorlds, killTaskStackedEntities, killTaskUnstackedEntities,
             killTaskStackedItems, killTaskUnstackedItems, killTaskSyncClearLagg;
@@ -186,6 +187,7 @@ public final class SettingsHandler {
         databaseMySQLMaxLifetime = cfg.getLong("database.maxLifetime");
 
         giveItemName = ChatColor.translateAlternateColorCodes('&', cfg.getString("give-item-name", "&6x{0} &f&o{1} {2}"));
+        amountGroupingSeparator = cfg.getString("amount-grouping-separator", "");
         SPAWNERS_PATTERN = Pattern.compile(giveItemName
                 .replace("{0}", "(.*)")
                 .replace("{1}", "(.*)")
@@ -230,7 +232,7 @@ public final class SettingsHandler {
         itemsCustomName = ChatColor.translateAlternateColorCodes('&', cfg.getString("items.custom-name", "&6&lx{0} {1}"));
         //noinspection unchecked
         itemsNameBuilder = new NameBuilder<>(itemsCustomName,
-                new NamePlaceholder<>("{0}", stackedItem -> stackedItem.getStackAmount() + ""),
+                new NamePlaceholder<>("{0}", stackedItem -> formatAmount(stackedItem.getStackAmount())),
                 new NamePlaceholder<>("{1}", stackedItem -> ((WStackedItem) stackedItem).getCachedDisplayName()),
                 new NamePlaceholder<>("{2}", stackedItem -> ((WStackedItem) stackedItem).getCachedDisplayName().toUpperCase())
         );
@@ -256,7 +258,7 @@ public final class SettingsHandler {
         entitiesCustomName = ChatColor.translateAlternateColorCodes('&', cfg.getString("entities.custom-name", "&d&lx{0} {1}"));
         //noinspection unchecked
         entitiesNameBuilder = new NameBuilder<>(entitiesCustomName,
-                new NamePlaceholder<>("{0}", stackedEntity -> stackedEntity.getStackAmount() + ""),
+                new NamePlaceholder<>("{0}", stackedEntity -> formatAmount(stackedEntity.getStackAmount())),
                 new NamePlaceholder<>("{1}", stackedEntity -> ((WStackedEntity) stackedEntity).getCachedDisplayName()),
                 new NamePlaceholder<>("{2}", stackedEntity -> ((WStackedEntity) stackedEntity).getCachedDisplayName().toUpperCase()),
                 new NamePlaceholder<>("{3}", stackedEntity -> stackedEntity.getUpgrade().getDisplayName())
@@ -337,7 +339,7 @@ public final class SettingsHandler {
         spawnersCustomName = ChatColor.translateAlternateColorCodes('&', cfg.getString("spawners.custom-name", "&9&lx{0} {1}"));
         //noinspection unchecked
         spawnersNameBuilder = new NameBuilder<>(spawnersCustomName,
-                new NamePlaceholder<>("{0}", stackedSpawner -> stackedSpawner.getStackAmount() + ""),
+                new NamePlaceholder<>("{0}", stackedSpawner -> formatAmount(stackedSpawner.getStackAmount())),
                 new NamePlaceholder<>("{1}", stackedSpawner -> ((WStackedSpawner) stackedSpawner).getCachedDisplayName()),
                 new NamePlaceholder<>("{2}", stackedSpawner -> ((WStackedSpawner) stackedSpawner).getCachedDisplayName().toUpperCase()),
                 new NamePlaceholder<>("{3}", stackedSpawner -> stackedSpawner.getUpgrade().getDisplayName())
@@ -514,7 +516,7 @@ public final class SettingsHandler {
         barrelsCustomName = ChatColor.translateAlternateColorCodes('&', cfg.getString("barrels.custom-name", "&9&lx{0} {1}"));
         //noinspection unchecked
         barrelsNameBuilder = new NameBuilder<>(barrelsCustomName,
-                new NamePlaceholder<>("{0}", stackedBarrel -> stackedBarrel.getStackAmount() + ""),
+                new NamePlaceholder<>("{0}", stackedBarrel -> formatAmount(stackedBarrel.getStackAmount())),
                 new NamePlaceholder<>("{1}", stackedBarrel -> ((WStackedBarrel) stackedBarrel).getCachedDisplayName()),
                 new NamePlaceholder<>("{2}", stackedBarrel -> ((WStackedBarrel) stackedBarrel).getCachedDisplayName().toUpperCase())
         );
@@ -773,6 +775,10 @@ public final class SettingsHandler {
         if (cfg.contains("entities.scute-multiply")) {
             cfg.set("entities.multiply-turtle-scutes", cfg.getBoolean("entities.scute-multiply"));
         }
+    }
+
+    private String formatAmount(int amount) {
+        return GeneralUtils.groupDigits(amount, amountGroupingSeparator);
     }
 
 }

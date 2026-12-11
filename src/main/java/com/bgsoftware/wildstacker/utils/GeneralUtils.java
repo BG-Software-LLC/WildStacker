@@ -107,6 +107,30 @@ public final class GeneralUtils {
         return numberFormatter.format(number);
     }
 
+    /**
+     * Inserts the separator between every group of three digits, e.g. 100000 -> "100 000".
+     * An empty separator returns the plain number.
+     */
+    public static String groupDigits(int number, String separator) {
+        String digits = Integer.toString(number);
+        if (separator == null || separator.isEmpty())
+            return digits;
+
+        int start = number < 0 ? 1 : 0;
+        int length = digits.length() - start;
+        if (length <= 3)
+            return digits;
+
+        StringBuilder grouped = new StringBuilder(digits.length() + (length - 1) / 3 * separator.length());
+        grouped.append(digits, 0, start);
+        int firstGroup = length % 3 == 0 ? 3 : length % 3;
+        grouped.append(digits, start, start + firstGroup);
+        for (int index = start + firstGroup; index < digits.length(); index += 3)
+            grouped.append(separator).append(digits, index, index + 3);
+
+        return grouped.toString();
+    }
+
     private static double distance(Location loc1, Location loc2) {
         return loc1.getWorld() != loc2.getWorld() ? Double.POSITIVE_INFINITY : loc1.distanceSquared(loc2);
     }
