@@ -11,6 +11,12 @@
 # {2} represents item type (Egg / Spawner / Barrel)
 give-item-name: '&6x{0} &f&o{1} {2}'
 
+# Separator inserted between every group of three digits of the stack amount ({0})
+# in the custom names of items, entities, spawners and barrels.
+# Leave empty to display the plain amount (100000).
+# For example, ' ' displays 100 000 and ',' displays 100,000.
+amount-grouping-separator: ''
+
 # The inspect tool of the plugin.
 # When clicking an item, entity, barrel or spawner, all the information
 # about the object will be displayed to the player.

@@ -19,6 +19,7 @@ import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -26,6 +27,8 @@ import java.util.stream.Stream;
 public final class GeneralUtils {
 
     private static final NumberFormat numberFormatter = DecimalFormat.getNumberInstance();
+    private static final ThreadLocal<NumberFormat> groupedIntegerFormatter =
+            ThreadLocal.withInitial(() -> NumberFormat.getIntegerInstance(Locale.US));
 
     static {
         numberFormatter.setGroupingUsed(true);
@@ -105,6 +108,17 @@ public final class GeneralUtils {
 
     public static String format(double number) {
         return numberFormatter.format(number);
+    }
+
+    /**
+     * Inserts the separator between every group of three digits, e.g. 100000 -> "100 000".
+     * An empty separator returns the plain number.
+     */
+    public static String groupDigits(int number, String separator) {
+        if (separator == null || separator.isEmpty() || (number > -1000 && number < 1000))
+            return Integer.toString(number);
+
+        return groupedIntegerFormatter.get().format(number).replace(",", separator);
     }
 
     private static double distance(Location loc1, Location loc2) {
