@@ -1,0 +1,58 @@
+{
+  "pairs": [
+    {
+      "chance": 100,
+      "items": [
+        {
+          "type": "ROTTEN_FLESH",
+          "chance": 100,
+          "min": 0,
+          "max": 2,
+          "looting": true
+        }
+      ]
+    },
+    {
+      "killedByPlayer": true,
+      "chance": 100,
+      "lootingChance": 0.33,
+      "items": [
+        {
+          "type": "IRON_INGOT",
+          "chance": 0.825,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "killedByPlayer": true,
+      "chance": 100,
+      "lootingChance": 0.33,
+      "items": [
+        {
+          "type": "CARROT",
+          "chance": 0.825,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "killedByPlayer": true,
+      "chance": 100,
+      "lootingChance": 0.34,
+      "items": [
+        {
+          "type": "POTATO",
+          "chance": 0.85,
+          "min": 1,
+          "max": 1,
+          "burnable": {
+            "type": "BAKED_POTATO"
+          }
+        }
+      ]
+    }
+  ]
+}
