@@ -125,7 +125,7 @@ public class NMSSpawnersImpl extends com.bgsoftware.wildstacker.nms.v26_4.Abstra
                 EntityType.ENDERMAN, EntityType.GIANT, EntityType.HUSK, EntityType.SKELETON, EntityType.SPIDER,
                 EntityType.STRAY, EntityType.WITCH, EntityType.WITHER, EntityType.WITHER_SKELETON, EntityType.ZOMBIE,
                 EntityType.ZOMBIE_VILLAGER, EntityType.EVOKER, EntityType.ILLUSIONER, EntityType.RAVAGER, EntityType.VEX,
-                EntityType.VINDICATOR
+                EntityType.VINDICATOR, EntityType.FROSTBITE
         );
 
         createCondition("NOT_IN_OCEAN", (world, position) -> {
@@ -160,7 +160,8 @@ public class NMSSpawnersImpl extends com.bgsoftware.wildstacker.nms.v26_4.Abstra
                 EntityType.MAGMA_CUBE, EntityType.PILLAGER, EntityType.SILVERFISH, EntityType.SKELETON, EntityType.SLIME,
                 EntityType.SPIDER, EntityType.STRAY, EntityType.WITCH, EntityType.WITHER, EntityType.WITHER_SKELETON,
                 EntityType.ZOMBIE, EntityType.ZOMBIFIED_PIGLIN, EntityType.ZOMBIE_VILLAGER, EntityType.EVOKER,
-                EntityType.ILLUSIONER, EntityType.RAVAGER, EntityType.VEX, EntityType.VINDICATOR, EntityType.ELDER_GUARDIAN
+                EntityType.ILLUSIONER, EntityType.RAVAGER, EntityType.VEX, EntityType.VINDICATOR, EntityType.ELDER_GUARDIAN,
+                EntityType.FROSTBITE
         );
 
         createCondition("ON_GRASS",
