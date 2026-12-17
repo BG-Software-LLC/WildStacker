@@ -34,6 +34,7 @@ import org.bukkit.entity.EntityType;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Random;
 import java.util.function.BiPredicate;
 
 @SuppressWarnings("unused")
@@ -137,11 +138,12 @@ public final class NMSSpawnersImpl implements NMSSpawners {
                 EntityType.RABBIT, EntityType.SHEEP, EntityType.WOLF
         );
 
-        createCondition("IN_SLIME_CHUNK_OR_SWAMP",
-                (world, position) -> world.getBiome(position) == BiomeBase.SWAMPLAND || world.getChunkAtWorldCoords(position)
-                        .a(987234911L).nextInt(10) == 0 && position.getY() < 40,
-                EntityType.SLIME
-        );
+        createCondition("IN_SLIME_CHUNK_OR_SWAMP", (world, position) -> {
+            if (world.getBiome(position) == BiomeBase.SWAMPLAND)
+                return true;
+
+            return position.getY() < 40 && isSlimeChunk(world, position.getX() >> 4, position.getZ() >> 4);
+        }, EntityType.SLIME);
 
         createCondition("MONSTER_LIGHT", (world, position) -> {
                     if (world.b(EnumSkyBlock.SKY, position) > world.random.nextInt(32)) {
@@ -254,6 +256,18 @@ public final class NMSSpawnersImpl implements NMSSpawners {
                     nbtTagCompound.getShort("Delay") / 20
             );
         }
+    }
+
+    private static boolean isSlimeChunk(World world, int chunkX, int chunkZ) {
+        // Copied from Chunk#a(long) with the seed used by EntitySlime#bR.
+        // The int multiplications overflow before widening, as in vanilla.
+        long chunkSeed = world.getSeed() +
+                (long) (chunkX * chunkX * 4987142) +
+                (long) (chunkX * 5947611) +
+                (long) (chunkZ * chunkZ) * 4392871L +
+                (long) (chunkZ * 389711);
+        Random seedRandom = new Random(chunkSeed ^ 987234911L);
+        return seedRandom.nextInt(10) == 0;
     }
 
 }

@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.Difficulty;
@@ -12,6 +13,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.WorldgenRandom;
 import org.bukkit.entity.EntityType;
 
 public class NMSSpawnersImpl extends com.bgsoftware.wildstacker.nms.v26_4.AbstractNMSSpawners {
@@ -85,10 +87,9 @@ public class NMSSpawnersImpl extends com.bgsoftware.wildstacker.nms.v26_4.Abstra
             if (biome.is(Biomes.SWAMP))
                 return true;
 
-            int chunkX = SectionPos.blockToSectionCoord(position.getX());
-            int chunkZ = SectionPos.blockToSectionCoord(position.getZ());
-            boolean isSlimeChunk = world.getWorld().getChunkAt(chunkX, chunkZ).isSlimeChunk();
-            return isSlimeChunk && position.getY() < 40;
+            return position.getY() < 40 && isSlimeChunk(world,
+                    SectionPos.blockToSectionCoord(position.getX()),
+                    SectionPos.blockToSectionCoord(position.getZ()));
         }, EntityType.SLIME);
 
         createCondition("IN_FISH_WATER",
@@ -178,6 +179,14 @@ public class NMSSpawnersImpl extends com.bgsoftware.wildstacker.nms.v26_4.Abstra
             return blockState.is(BlockTags.LEAVES) || blockState.getBlock() == Blocks.GRASS_BLOCK ||
                     blockState.is(BlockTags.LOGS) || blockState.getBlock() == Blocks.AIR;
         }, EntityType.PARROT);
+    }
+
+    private static boolean isSlimeChunk(ServerLevel serverLevel, int chunkX, int chunkZ) {
+        if (serverLevel.paperConfig().entities.spawning.allChunksAreSlimeChunks)
+            return true;
+
+        return WorldgenRandom.seedSlimeChunk(chunkX, chunkZ, serverLevel.getSeed(),
+                serverLevel.paperConfig().entities.spawning.slimeChunkSeed.or(987234911L)).nextInt(10) == 0;
     }
 
 }

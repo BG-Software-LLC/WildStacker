@@ -3,6 +3,8 @@ package com.bgsoftware.wildstacker.nms.v1_18;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.Difficulty;
@@ -12,6 +14,8 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.WorldgenRandom;
+import org.bukkit.craftbukkit.v1_18_R2.CraftChunk;
 import org.bukkit.entity.EntityType;
 
 public class NMSSpawnersImpl extends com.bgsoftware.wildstacker.nms.v1_18.AbstractNMSSpawners {
@@ -85,9 +89,9 @@ public class NMSSpawnersImpl extends com.bgsoftware.wildstacker.nms.v1_18.Abstra
             if (biome.is(Biomes.SWAMP))
                 return true;
 
-            ChunkPos chunkPos = new ChunkPos(position);
-            boolean isSlimeChunk = world.getWorld().getChunkAt(chunkPos.x, chunkPos.z).isSlimeChunk();
-            return isSlimeChunk && position.getY() < 40;
+            return position.getY() < 40 && isSlimeChunk(world,
+                    SectionPos.blockToSectionCoord(position.getX()),
+                    SectionPos.blockToSectionCoord(position.getZ()));
         }, EntityType.SLIME);
 
         createCondition("IN_FISH_WATER",
@@ -177,6 +181,14 @@ public class NMSSpawnersImpl extends com.bgsoftware.wildstacker.nms.v1_18.Abstra
             return blockState.is(BlockTags.LEAVES) || blockState.is(Blocks.GRASS_BLOCK) ||
                     blockState.is(BlockTags.LOGS) || blockState.is(Blocks.AIR);
         }, EntityType.PARROT);
+    }
+
+    private static boolean isSlimeChunk(ServerLevel serverLevel, int chunkX, int chunkZ) {
+        if (serverLevel.paperConfig.allChunksAreSlimeChunks)
+            return true;
+
+        return WorldgenRandom.seedSlimeChunk(chunkX, chunkZ, serverLevel.getSeed(),
+                serverLevel.spigotConfig.slimeSeed).nextInt(10) == 0;
     }
 
 }
