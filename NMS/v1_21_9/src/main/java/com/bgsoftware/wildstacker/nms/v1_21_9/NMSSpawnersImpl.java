@@ -1,5 +1,6 @@
 package com.bgsoftware.wildstacker.nms.v1_21_9;
 
+import com.bgsoftware.common.reflection.ReflectField;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -9,6 +10,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -18,6 +20,8 @@ import net.minecraft.world.level.levelgen.WorldgenRandom;
 import org.bukkit.entity.EntityType;
 
 public class NMSSpawnersImpl extends com.bgsoftware.wildstacker.nms.v1_21_9.AbstractNMSSpawners {
+
+    private static final boolean HAS_PAPER_CONFIG = new ReflectField<>(Level.class, Object.class, "paperConfig").isValid();
 
     @Override
     public void registerSpawnConditions() {
@@ -183,7 +187,7 @@ public class NMSSpawnersImpl extends com.bgsoftware.wildstacker.nms.v1_21_9.Abst
     }
 
     private static boolean isSlimeChunk(ServerLevel serverLevel, int chunkX, int chunkZ) {
-        if (serverLevel.paperConfig().entities.spawning.allChunksAreSlimeChunks)
+        if (HAS_PAPER_CONFIG && serverLevel.paperConfig().entities.spawning.allChunksAreSlimeChunks)
             return true;
 
         return WorldgenRandom.seedSlimeChunk(chunkX, chunkZ, serverLevel.getSeed(),

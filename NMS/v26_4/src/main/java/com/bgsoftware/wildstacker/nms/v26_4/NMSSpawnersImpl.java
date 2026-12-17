@@ -1,5 +1,7 @@
 package com.bgsoftware.wildstacker.nms.v26_4;
 
+import com.bgsoftware.common.reflection.ClassInfo;
+import com.bgsoftware.common.reflection.ReflectField;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -8,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -17,6 +20,14 @@ import net.minecraft.world.level.levelgen.WorldgenRandom;
 import org.bukkit.entity.EntityType;
 
 public class NMSSpawnersImpl extends com.bgsoftware.wildstacker.nms.v26_4.AbstractNMSSpawners {
+
+    private static final boolean HAS_PAPER_CONFIG = new ReflectField<>(Level.class, Object.class, "paperConfig").isValid();
+    private static final ClassInfo SPIGOT_WORLD_CONFIG_CLASS = new ClassInfo(
+            "org.spigotmc.SpigotWorldConfig", ClassInfo.PackageType.UNKNOWN);
+    private static final ReflectField<Object> SPIGOT_CONFIG = new ReflectField<>(
+            Level.class, SPIGOT_WORLD_CONFIG_CLASS.findClass(), "spigotConfig");
+    private static final ReflectField<Integer> SPIGOT_SLIME_SEED = new ReflectField<>(
+            SPIGOT_WORLD_CONFIG_CLASS, int.class, "slimeSeed");
 
     @Override
     public void registerSpawnConditions() {
@@ -182,11 +193,20 @@ public class NMSSpawnersImpl extends com.bgsoftware.wildstacker.nms.v26_4.Abstra
     }
 
     private static boolean isSlimeChunk(ServerLevel serverLevel, int chunkX, int chunkZ) {
-        if (serverLevel.paperConfig().entities.spawning.allChunksAreSlimeChunks)
-            return true;
+        long slimeSeed;
 
-        return WorldgenRandom.seedSlimeChunk(chunkX, chunkZ, serverLevel.getSeed(),
-                serverLevel.paperConfig().entities.spawning.slimeChunkSeed.or(987234911L)).nextInt(10) == 0;
+        if (HAS_PAPER_CONFIG) {
+            if (serverLevel.paperConfig().entities.spawning.allChunksAreSlimeChunks)
+                return true;
+
+            slimeSeed = serverLevel.paperConfig().entities.spawning.slimeChunkSeed.or(987234911L);
+        } else {
+            // Paper 26.4 removed Level#spigotConfig, so Spigot's config can only be read by reflection.
+            Object spigotConfig = SPIGOT_CONFIG.get(serverLevel);
+            slimeSeed = spigotConfig == null ? 987234911L : SPIGOT_SLIME_SEED.get(spigotConfig, 987234911);
+        }
+
+        return WorldgenRandom.seedSlimeChunk(chunkX, chunkZ, serverLevel.getSeed(), slimeSeed).nextInt(10) == 0;
     }
 
 }
