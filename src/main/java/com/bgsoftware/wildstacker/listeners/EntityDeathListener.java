@@ -20,6 +20,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -28,7 +29,9 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -62,12 +65,23 @@ public class EntityDeathListener implements Listener {
             return;
         }
 
-        stackedEntity.setDrops(e.getDrops()); // Fixing issues with plugins changing the drops in this event.
-        stackedEntity.setFlag(EntityFlag.EXP_TO_DROP, e.getDroppedExp());
+        // A death simulation that is still in progress ignores this death, and its drops must not be replaced.
+        if (!stackedEntity.hasFlag(EntityFlag.ATTACKED_ENTITY)) {
+            // Fixing issues with plugins changing the drops in this event.
+            List<ItemStack> drops = new ArrayList<>(e.getDrops());
+            EntityUtils.removeKeptEquipment(e.getEntity(), drops);
+            stackedEntity.setDrops(drops);
+            stackedEntity.setFlag(EntityFlag.EXP_TO_DROP, e.getDroppedExp());
+        }
 
         //Calling the onEntityLastDamage function with default parameters.
         handleEntityDamage(createDamageEvent(e.getEntity(), EntityDamageEvent.DamageCause.CUSTOM,
                 e.getEntity().getHealth(), null), true);
+    }
+
+    // The stack still has entities after a death simulation, which restores the entity once it is done.
+    private static boolean isSurvivingStackDeath(StackedEntity stackedEntity) {
+        return stackedEntity.getStackAmount() > 0 && stackedEntity.hasFlag(EntityFlag.ATTACKED_ENTITY);
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -194,6 +208,21 @@ public class EntityDeathListener implements Listener {
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = false /* Not ignoring cancel status as the event should be cancelled. */)
         public void onEntityDamageRestore(EntityDamageEvent e) {
             Optional.ofNullable(damageResults.remove(e)).ifPresent(result -> restoreDamageResult(result, e));
+        }
+
+        // A stacked entity that dies while its stack survives must not finish its death, otherwise the server
+        // sends the death animation and pose to players before the entity is restored by the death simulation.
+        // The event is cancelled by the last listener, so other plugins see it as before.
+        @EventHandler(priority = EventPriority.MONITOR)
+        public void onSurvivingStackDeath(EntityDeathEvent e) {
+            if (!(e instanceof Cancellable) || EntityStorage.hasMetadata(e.getEntity(), EntityFlag.CORPSE) ||
+                    !EntityUtils.isStackable(e.getEntity()))
+                return;
+
+            StackedEntity stackedEntity = WStackedEntity.of(e.getEntity());
+
+            if (!stackedEntity.hasFlag(EntityFlag.DEAD_ENTITY) && isSurvivingStackDeath(stackedEntity))
+                ((Cancellable) e).setCancelled(true);
         }
 
     }

@@ -99,13 +99,16 @@ public final class CommandKill implements ICommand {
             }
         }
 
+        // The radius filter can only be used by players, therefore other senders don't need a location.
+        Location senderLocation = sender instanceof Player ? ((Player) sender).getLocation() : null;
+
         Predicate<Entity> entityPredicate = entity ->
-                killFilter.isInRange(((Player) sender).getLocation(), entity.getLocation()) &&
+                killFilter.isInRange(senderLocation, entity.getLocation()) &&
                         killFilter.hasEntityType(EntityTypes.fromEntity((LivingEntity) entity)) &&
                         killFilter.hasSpawnCause(WStackedEntity.of(entity).getSpawnCause());
 
         Predicate<Item> itemPredicate = item ->
-                killFilter.isInRange(((Player) sender).getLocation(), item.getLocation());
+                killFilter.isInRange(senderLocation, item.getLocation());
 
         plugin.getSystemManager().performKillAll(entityPredicate, itemPredicate, killFilter.applyTaskFilter);
     }
@@ -183,9 +186,10 @@ public final class CommandKill implements ICommand {
             if (radius < 0)
                 return true;
 
-            return Math.abs(player.getBlockX() - entity.getBlockX()) <= radius &&
+            return player.getWorld().equals(entity.getWorld()) &&
+                    Math.abs(player.getBlockX() - entity.getBlockX()) <= radius &&
                     Math.abs(player.getBlockY() - entity.getBlockY()) <= radius &&
-                    Math.abs(player.getBlockY() - entity.getBlockY()) <= radius;
+                    Math.abs(player.getBlockZ() - entity.getBlockZ()) <= radius;
         }
 
         private boolean hasEntityType(EntityTypes entityType) {

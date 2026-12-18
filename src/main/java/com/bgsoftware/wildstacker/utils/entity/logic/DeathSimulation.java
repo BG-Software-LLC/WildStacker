@@ -271,6 +271,12 @@ public final class DeathSimulation {
 
                 finalDrops.forEach(itemStack -> ItemUtils.dropItem(itemStack, dropLocation));
 
+                // The drops of a death that was not simulated were captured from the server, which clears the
+                // equipment it dropped only when the entity itself dies. The entity survives, so the equipment
+                // that was dropped with the captured drops is cleared (see EntityUtils#removeKeptEquipment).
+                if (fromDeathEvent && realStackAmount > 0)
+                    EntityUtils.clearEquipment(livingEntity);
+
                 if (finalExp > 0) {
                     if (GeneralUtils.contains(plugin.getSettings().entitiesAutoExpPickup, stackedEntity) && livingEntity.getKiller() != null) {
                         EntityUtils.giveExp(livingEntity.getKiller(), finalExp);

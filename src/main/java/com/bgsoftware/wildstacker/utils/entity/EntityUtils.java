@@ -68,6 +68,7 @@ import org.bukkit.projectiles.ProjectileSource;
 import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
@@ -581,6 +582,41 @@ public final class EntityUtils {
     private static void addEquipmentMaterial(Set<Material> materials, ItemStack itemStack) {
         if (itemStack != null && itemStack.getType() != Material.AIR)
             materials.add(itemStack.getType());
+    }
+
+    // Removes from the drops of a death event the equipment that the entity keeps if it survives the death
+    // (see #clearEquipment), as such equipment is not dropped for the other entities of its stack (see #getEquipment).
+    // Must be called during the death event: equipment dropped by the server is in the drops as the same item as
+    // in its slot, which is cleared only after the event.
+    public static void removeKeptEquipment(LivingEntity livingEntity, List<ItemStack> drops) {
+        EntityEquipment bukkitEntityEquipment = livingEntity.getEquipment();
+        if (bukkitEntityEquipment == null || plugin.getSettings().entitiesClearEquipment)
+            return;
+
+        INMSEntityEquipment entityEquipment = plugin.getNMSAdapter().createEntityEquipmentWrapper(bukkitEntityEquipment);
+
+        removeKeptEquipment(drops, entityEquipment.getItemInMainHand(), entityEquipment.getItemInMainHandDropChance());
+
+        if (ServerVersion.isAtLeast(ServerVersion.v1_9))
+            removeKeptEquipment(drops, entityEquipment.getItemInOffHand(), entityEquipment.getItemInOffHandDropChance());
+
+        removeKeptEquipment(drops, bukkitEntityEquipment.getHelmet(), bukkitEntityEquipment.getHelmetDropChance());
+        removeKeptEquipment(drops, bukkitEntityEquipment.getChestplate(), bukkitEntityEquipment.getChestplateDropChance());
+        removeKeptEquipment(drops, bukkitEntityEquipment.getLeggings(), bukkitEntityEquipment.getLeggingsDropChance());
+        removeKeptEquipment(drops, bukkitEntityEquipment.getBoots(), bukkitEntityEquipment.getBootsDropChance());
+    }
+
+    private static void removeKeptEquipment(List<ItemStack> drops, ItemStack itemStack, double dropChance) {
+        // Equipment with a drop chance of 2.0 is cleared, and equipment with no drop chance is never dropped.
+        if (dropChance <= 0 || dropChance >= 2.0F || itemStack == null || itemStack.getType() == Material.AIR)
+            return;
+
+        for (Iterator<ItemStack> iterator = drops.iterator(); iterator.hasNext(); ) {
+            if (itemStack.equals(iterator.next())) {
+                iterator.remove();
+                return;
+            }
+        }
     }
 
     public static void clearEquipment(LivingEntity livingEntity) {
