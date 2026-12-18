@@ -1,12 +1,15 @@
 package com.bgsoftware.wildstacker.nms.v26_3;
 
+import com.bgsoftware.common.reflection.ReflectField;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -16,6 +19,8 @@ import net.minecraft.world.level.levelgen.WorldgenRandom;
 import org.bukkit.entity.EntityType;
 
 public class NMSSpawnersImpl extends com.bgsoftware.wildstacker.nms.v26_3.AbstractNMSSpawners {
+
+    private static final boolean HAS_PAPER_CONFIG = new ReflectField<>(Level.class, Object.class, "paperConfig").isValid();
 
     @Override
     public void registerSpawnConditions() {
@@ -86,11 +91,9 @@ public class NMSSpawnersImpl extends com.bgsoftware.wildstacker.nms.v26_3.Abstra
             if (biome.is(Biomes.SWAMP))
                 return true;
 
-            int chunkX = SectionPos.blockToSectionCoord(position.getX());
-            int chunkZ = SectionPos.blockToSectionCoord(position.getZ());
-            boolean isSlimeChunk = WorldgenRandom.seedSlimeChunk(chunkX, chunkZ, world.getSeed(),
-                    world.spigotConfig.slimeSeed).nextInt(10) == 0;
-            return isSlimeChunk && position.getY() < 40;
+            return position.getY() < 40 && isSlimeChunk(world,
+                    SectionPos.blockToSectionCoord(position.getX()),
+                    SectionPos.blockToSectionCoord(position.getZ()));
         }, EntityType.SLIME);
 
         createCondition("IN_FISH_WATER",
@@ -180,6 +183,14 @@ public class NMSSpawnersImpl extends com.bgsoftware.wildstacker.nms.v26_3.Abstra
             return blockState.is(BlockTags.LEAVES) || blockState.is(Blocks.GRASS_BLOCK) ||
                     blockState.is(BlockTags.LOGS) || blockState.is(Blocks.AIR);
         }, EntityType.PARROT);
+    }
+
+    private static boolean isSlimeChunk(ServerLevel serverLevel, int chunkX, int chunkZ) {
+        if (HAS_PAPER_CONFIG && serverLevel.paperConfig().entities.spawning.allChunksAreSlimeChunks)
+            return true;
+
+        return WorldgenRandom.seedSlimeChunk(chunkX, chunkZ, serverLevel.getSeed(),
+                serverLevel.spigotConfig.slimeSeed).nextInt(10) == 0;
     }
 
 }

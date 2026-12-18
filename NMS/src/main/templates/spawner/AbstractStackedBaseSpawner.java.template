@@ -48,6 +48,8 @@ public abstract class AbstractStackedBaseSpawner extends BaseSpawner {
 
     private static final ReflectField<BaseSpawner> BASE_SPAWNER = new ReflectField<BaseSpawner>(SpawnerBlockEntity.class,
             BaseSpawner.class, Modifier.PRIVATE | Modifier.FINAL, 1).removeFinal();
+    private static final boolean IS_TICK_DELAY_SUPPORTED = new ReflectField<Boolean>(
+            BaseSpawner.class, boolean.class, "tickDelay").isValid();
 
     private static final WildStackerPlugin plugin = WildStackerPlugin.getPlugin();
 
@@ -87,12 +89,16 @@ public abstract class AbstractStackedBaseSpawner extends BaseSpawner {
         this.spawnRange = originalSpawner.spawnRange;
         this.spawnDelay = originalBaseSpawner.spawnDelay;
 
+        if(!IS_TICK_DELAY_SUPPORTED) {
+            this.tickDelay = 1;
+        }
+
         updateDemoEntity((ServerLevel) spawnerBlockEntity.getLevel(), spawnerBlockEntity.getBlockPos());
     }
 
     @Override
     public void serverTick(ServerLevel serverLevel, BlockPos blockPos) {
-        try {
+        if(IS_TICK_DELAY_SUPPORTED) {
             // Paper only
             if (spawnDelay > 0 && --tickDelay > 0)
                 return;
@@ -101,9 +107,6 @@ public abstract class AbstractStackedBaseSpawner extends BaseSpawner {
 
             if (tickDelay == -1)
                 return;
-        } catch (Throwable ignored) {
-            // If not running Paper, we want the tickDelay to be set to 1.
-            tickDelay = 1;
         }
 
         WStackedSpawner stackedSpawner = this.stackedSpawner.get();
@@ -470,7 +473,7 @@ public abstract class AbstractStackedBaseSpawner extends BaseSpawner {
                 finalizeSpawn(mob, serverLevel);
             }
 
-            if (serverLevel.spigotConfig.nerfSpawnerMobs) {
+            if (isNerfSpawnerMobs(serverLevel)) {
                 mob.aware = false;
             }
 
@@ -519,6 +522,8 @@ public abstract class AbstractStackedBaseSpawner extends BaseSpawner {
     protected abstract boolean shouldFinalizeSpawn(CompoundTag compoundTag);
 
     protected abstract void finalizeSpawn(Mob mob, ServerLevel serverLevel);
+
+    protected abstract boolean isNerfSpawnerMobs(ServerLevel serverLevel);
 
     private boolean addEntity(ServerLevel serverLevel, Entity entity) {
         entity.valid = false;

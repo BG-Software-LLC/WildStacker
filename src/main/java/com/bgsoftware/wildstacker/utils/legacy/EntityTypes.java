@@ -39,6 +39,7 @@ public enum EntityTypes {
     EVOKER,
     FOX,
     FROG,
+    FROSTBITE,
     GHAST,
     GIANT,
     GLOW_SQUID,

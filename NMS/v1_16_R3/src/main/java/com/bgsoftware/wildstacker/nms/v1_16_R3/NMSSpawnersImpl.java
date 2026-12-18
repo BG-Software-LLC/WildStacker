@@ -18,7 +18,6 @@ import net.minecraft.server.v1_16_R3.Block;
 import net.minecraft.server.v1_16_R3.BlockPosition;
 import net.minecraft.server.v1_16_R3.Blocks;
 import net.minecraft.server.v1_16_R3.Chunk;
-import net.minecraft.server.v1_16_R3.ChunkCoordIntPair;
 import net.minecraft.server.v1_16_R3.EntityMonster;
 import net.minecraft.server.v1_16_R3.EnumDifficulty;
 import net.minecraft.server.v1_16_R3.EnumDirection;
@@ -181,10 +180,7 @@ public final class NMSSpawnersImpl implements NMSSpawners {
             if (Objects.equals(world.i(position), Optional.of(Biomes.SWAMP)))
                 return true;
 
-            ChunkCoordIntPair chunkcoordintpair = new ChunkCoordIntPair(position);
-            boolean isSlimeChunk = SeededRandom.a(chunkcoordintpair.x, chunkcoordintpair.z, ((GeneratorAccessSeed) world).getSeed(),
-                    world.getMinecraftWorld().spigotConfig.slimeSeed).nextInt(10) == 0;
-            return isSlimeChunk && position.getY() < 40;
+            return position.getY() < 40 && isSlimeChunk(world, position.getX() >> 4, position.getZ() >> 4);
         }, EntityType.SLIME);
 
         createCondition("IN_WATER_DEEP",
@@ -301,6 +297,11 @@ public final class NMSSpawnersImpl implements NMSSpawners {
                 mobSpawnerAbstract instanceof StackedMobSpawner ?
                         ((StackedMobSpawner) mobSpawnerAbstract).failureReason : ""
         );
+    }
+
+    private static boolean isSlimeChunk(World world, int chunkX, int chunkZ) {
+        return SeededRandom.a(chunkX, chunkZ, ((GeneratorAccessSeed) world).getSeed(),
+                world.getMinecraftWorld().spigotConfig.slimeSeed).nextInt(10) == 0;
     }
 
 }

@@ -121,6 +121,7 @@ public final class LootHandler {
         saveLootTable(EntityTypes.EVOKER, "evoker");
         saveLootTable(EntityTypes.FOX, "fox", "fox_baby");
         saveLootTable(EntityTypes.FROG, "frog");
+        saveLootTable(EntityTypes.FROSTBITE, "frostbite", "frostbite_baby");
         saveLootTable("ghast");
         saveLootTable("giant");
         saveLootTable(EntityTypes.GLOW_SQUID, "glow_squid");
@@ -132,7 +133,7 @@ public final class LootHandler {
         saveLootTable(EntityTypes.HOGLIN, "hoglin", "hoglin_baby");
         saveLootTable("horse");
         saveLootTable("horse_baby");
-        saveLootTable(EntityTypes.HUSK, "husk");
+        saveLootTable(EntityTypes.HUSK, "husk", "husk_baby");
         saveLootTable(EntityTypes.ILLUSIONER, "illusioner");
         saveLootTable("iron_golem");
         saveLootTable(EntityTypes.LLAMA, "llama");
@@ -194,14 +195,14 @@ public final class LootHandler {
         saveLootTable("wither");
         saveLootTable("wolf");
         saveLootTable("wolf_baby");
-        saveLootTable(EntityTypes.ZOGLIN, "zoglin");
+        saveLootTable(EntityTypes.ZOGLIN, "zoglin", "zoglin_baby");
         saveLootTable("zombie");
         saveLootTable("zombie_baby");
         saveLootTable("zombie_horse");
         saveLootTable("zombie_nautilus");
         saveLootTable("zombie_pigman");
         saveLootTable("zombie_pigman_baby");
-        saveLootTable("zombie_villager");
+        saveLootTable("zombie_villager", "zombie_villager_baby");
     }
 
     public LootTable getLootTable(LivingEntity livingEntity) {

@@ -23,7 +23,8 @@ public enum ServerVersion {
     v1_21(121),
     v26_1(261),
     v26_2(262),
-    v26_3(263);
+    v26_3(263),
+    v26_4(264);
 
     private static final ServerVersion currentVersion;
     private static final String bukkitVersion;

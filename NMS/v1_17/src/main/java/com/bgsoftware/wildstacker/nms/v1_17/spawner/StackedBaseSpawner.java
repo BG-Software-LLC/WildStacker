@@ -87,6 +87,11 @@ public class StackedBaseSpawner extends com.bgsoftware.wildstacker.nms.v1_17.spa
     }
 
     @Override
+    protected boolean isNerfSpawnerMobs(ServerLevel serverLevel) {
+        return serverLevel.spigotConfig.nerfSpawnerMobs;
+    }
+
+    @Override
     protected boolean addEntityInternal(ServerLevel serverLevel, Entity entity) {
         return serverLevel.addAllEntitiesSafely(entity, CreatureSpawnEvent.SpawnReason.SPAWNER);
     }
