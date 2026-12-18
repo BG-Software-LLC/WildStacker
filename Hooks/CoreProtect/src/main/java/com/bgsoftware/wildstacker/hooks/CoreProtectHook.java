@@ -58,7 +58,7 @@ public final class CoreProtectHook {
                     coreProtectAPI.logPlacement(offlinePlayer.getName(), location, type, data);
                     break;
             }
-        } else if (coreProtectAPI.APIVersion() <= 12) {
+        } else if (coreProtectAPI.APIVersion() <= 13) {
             switch (action) {
                 case BLOCK_BREAK:
                     coreProtectAPI.logRemoval(offlinePlayer.getName(), location, type,
