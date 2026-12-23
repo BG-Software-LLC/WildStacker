@@ -14,6 +14,7 @@ public final class Executor {
     private static final ExecutorService dataService = Executors.newFixedThreadPool(3, new ThreadFactoryBuilder().setNameFormat("WildStacker Database Thread #%d").build());
     private static final WildStackerPlugin plugin = WildStackerPlugin.getPlugin();
     private static boolean shutdown = false, dataShutdown = false;
+    private static volatile boolean tickEndSupported = false;
 
     public static void sync(Runnable runnable) {
         if (shutdown)
@@ -36,7 +37,14 @@ public final class Executor {
         if (shutdown)
             return;
 
-        plugin.getNMSAdapter().runAtEndOfTick(code);
+        if (tickEndSupported)
+            plugin.getNMSAdapter().runAtEndOfTick(code);
+        else
+            sync(code, 1L);
+    }
+
+    public static void setTickEndSupported(boolean tickEndSupported) {
+        Executor.tickEndSupported = tickEndSupported;
     }
 
     public static void async(Runnable runnable) {

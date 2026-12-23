@@ -180,6 +180,7 @@ public final class WildStackerPlugin extends JavaPlugin implements WildStacker {
         try {
             Class.forName("com.destroystokyo.paper.event.server.ServerTickEndEvent");
             getServer().getPluginManager().registerEvents(new ServerTickListener(), this);
+            Executor.setTickEndSupported(true);
         } catch (Throwable ignored) {
         }
 
